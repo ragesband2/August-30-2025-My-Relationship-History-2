@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relationship History</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.1);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transform: scale(1.02);
+            transition: all 0.3s ease;
+        }
+
+        .details-cell {
+            position: relative;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            animation: fadeIn 0.5s;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 800px;
+            position: relative;
+            animation: slideIn 0.5s;
+        }
+
+        .close {
+            color: white;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close:hover {
+            color: #ff6b6b;
+            transform: rotate(90deg);
+        }
+
+        .image-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .modal-image {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .modal-image:hover {
+            transform: scale(1.05);
+        }
+
+        .text-display {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            line-height: 1.6;
+            font-size: 1.1em;
+        }
+
+        /* Animation Keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes colorShift {
+            0% { filter: hue-rotate(0deg) saturate(1); }
+            25% { filter: hue-rotate(90deg) saturate(1.5); }
+            50% { filter: hue-rotate(180deg) saturate(2); }
+            75% { filter: hue-rotate(270deg) saturate(1.5); }
+            100% { filter: hue-rotate(360deg) saturate(1); }
+        }
+
+        @keyframes glowEffect {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.8); }
+        }
+
+        .color-shifting {
+            animation: colorShift 2s infinite;
+        }
+
+        .glowing {
+            animation: glowEffect 2s infinite;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            table {
+                font-size: 0.9em;
+            }
+            
+            th, td {
+                padding: 10px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My Relationship History</h1>
+        
+        <div class="table-container">
+            <table id="relationshipTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name/Detail</th>
+                        <th>Details</th>
+                        <th>Year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal for displaying details -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="image-container">
+                <img id="modalImage" src="" alt="Relationship Detail" class="modal-image">
+            </div>
+            <div id="modalText" class="text-display"></div>
+        </div>
+    </div>
+
+    <script>
+        // Relationship data based on your story
+        const relationshipData = [
+            {
+                number: 1,
+                name: "High School Ex",
+                details: "Grade 9 relationship, first serious experience",
+                year: "2010"
+            },
+            {
+                number: 2,
+                name: "Senior High Ex",
+                details: "Grade 12 relationship, ended due to immaturity",
+                year: "2013"
+            },
+            {
+                number: 3,
+                name: "College Ex (LPU)",
+                details: "Used me for self-discovery, broke my heart",
+                year: "2015"
+            },
+            {
+                number: 4,
+                name: "Third Party Complication",
+                details: "Couldn't move on from previous ex, red flag situation",
+                year: "2016"
+            },
+            {
+                number: 5,
+                name: "Intramuros Ex",
+                details: "Had boyfriend, broke up with him for me then couldn't decide",
+                year: "2017"
+            },
+            {
+                number: 6,
+                name: "Laundry Shop Ex",
+                details: "Quick romance, nursing student at PLM, dangerous 50/50 chance",
+                year: "2018"
+            },
+            {
+                number: 7,
+                name: "Whiskey Gift Ex",
+                details: "Confessed love, door slammed shut immediately",
+                year: "2019"
+            },
+            {
+                number: 8,
+                name: "Bullying Incident",
+                details: "Victim of bullying on freedom wall due to relationship status",
+                year: "2020"
+            },
+            {
+                number: 9,
+                name: "Z-Axis (Bigamy Era)",
+                details: "Final love, helped me move on from 9-year heartbreak",
+                year: "2021"
+            },
+            {
+                number: 10,
+                name: "Polygamy Transition",
+                details: "Started embracing polygamy after Z-Axis experience",
+                year: "2022"
+            }
+        ];
+
+        // Populate table
+        function populateTable() {
+            const tbody = document.querySelector('#relationshipTable tbody');
+            relationshipData.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.number}</td>
+                    <td>${item.name}</td>
+                    <td class="details-cell">${item.details}</td>
+                    <td>${item.year}</td>
+                `;
+                
+                row.addEventListener('click', () => showModal(item));
+                tbody.appendChild(row);
+            });
+        }
+
+        // Show modal with details
+        function showModal(item) {
+            const modal = document.getElementById('detailModal');
+            const image = document.getElementById('modalImage');
+            const text = document.getElementById('modalText');
+            
+            // Set random image (using picsum photos)
+            image.src = `https://picsum.photos/seed/${item.name.replace(/\s+/g, '')}/600/400.jpg`;
+            image.alt = `${item.name} relationship detail`;
+            
+            // Set detailed text
+            text.textContent = item.details + `\n\nAdditional context: ${getAdditionalContext(item.number)}`;
+            
+            // Apply visual effects
+            setTimeout(() => {
+                text.classList.add('color-shifting');
+                image.classList.add('glowing');
+            }, 500);
+            
+            // Play AI voice simulation
+            speakText(`Relationship number ${item.number}: ${item.details}`);
+            
+            modal.style.display = 'block';
+        }
+
+        // Get additional context for each relationship
+        function getAdditionalContext(number) {
+            const contexts = {
+                1: "First serious relationship taught me about commitment",
+                2: "Immaturity led to painful lessons about readiness",
+                3: "Self-discovery period that left emotional scars",
+                4: "Red flag warning about unresolved past relationships",
+                5: "Complex三角关系 that taught me about indecision",
+                6: "Risk-taking behavior during vulnerable times",
+                7: "Sudden rejection that reinforced boundaries",
+                8: "Public humiliation that strengthened resilience",
+                9: "Healing experience that finally allowed moving forward",
+                10: "Paradigm shift toward non-traditional relationship models"
+            };
+            return contexts[number] || "Each relationship contributed to personal growth";
+        }
+
+        // Simulate AI voice speaking text
+        function speakText(text) {
+            // In a real implementation, you'd use Web Speech API
+            console.log("AI Voice:", text);
+            // This would be replaced with actual speech synthesis
+        }
+
+        // Close modal
+        document.querySelector('.close').addEventListener('click', () => {
+            const modal = document.getElementById('detailModal');
+            modal.style.display = 'none';
+            document.getElementById('modalText').classList.remove('color-shifting');
+            document.getElementById('modalImage').classList.remove('glowing');
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (event) => {
+            const modal = document.getElementById('detailModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+                document.getElementById('modalText').classList.remove('color-shifting');
+                document.getElementById('modalImage').classList.remove('glowing');
+            }
+        });
+
+        // Initialize table on page load
+        document.addEventListener('DOMContentLoaded', populateTable);
+
+        // Add keyboard navigation
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                const modal = document.getElementById('detailModal');
+                if (modal.style.display === 'block') {
+                    modal.style.display = 'none';
+                    document.getElementById('modalText').classList.remove('color-shifting');
+                    document.getElementById('modalImage').classList.remove('glowing');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
